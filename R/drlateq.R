@@ -1,12 +1,18 @@
 # User-facing entry point, context builder, and estimator dispatch.
 
-#' Build the estimation context from a four-part formula.
+#' Build the estimation context from a multi-part formula.
 #'
-#' Formula grammar: `y ~ d | z | x` (outcome ~ treatment | instrument |
-#' covariates). The covariate part enters the instrument propensity score;
-#' for the IPW (Abadie-kappa) estimators the outcome and treatment equations
-#' are intercept-only, so `x` is used only to model P(Z = 1 | X). The covariate
-#' part may be `1` (no covariates) and may itself be omitted (`y ~ d | z`).
+#' Formula grammar: `y ~ d | z | x` or `y ~ d | z | x_ps | x_out`
+#' (outcome ~ treatment | instrument | propensity-score covariates |
+#' outcome-model covariates). The third part enters the instrument propensity
+#' score P(Z = 1 | X). The optional fourth part gives the covariates for the
+#' distribution regressions used by `method = "ra"`/`"aipw"`; when omitted it
+#' defaults to the third part (shared covariates). Supplying a fourth part that
+#' differs from the third is what lets the double-robustness property be
+#' exercised: one nuisance can be deliberately misspecified while the other is
+#' correct. For the IPW (Abadie-kappa) estimators the outcome and treatment
+#' equations are intercept-only, so only `x_ps` is used. Either covariate part
+#' may be `1` (no covariates) and the whole tail may be omitted (`y ~ d | z`).
 #' @noRd
 drlateq_ctx <- function(formula, data, ivmodel = "logit",
                         weights = NULL, cluster = NULL,
@@ -27,6 +33,12 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
     stop("`formula` must name a treatment and an instrument: y ~ d | z | x.",
          call. = FALSE)
   }
+  if (length(rhs_parts) > 4L) {
+    stop("`formula` right-hand side has more than four `|`-separated parts. ",
+         "The grammar is y ~ d | z | x_ps | x_out; `|` is reserved as the part ",
+         "separator and cannot appear inside a covariate expression.",
+         call. = FALSE)
+  }
   yvar <- lhs
   dvar <- rhs_parts[1]
   zvar <- rhs_parts[2]
@@ -35,14 +47,26 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
   } else {
     "1"
   }
+  # Outcome-model covariates: default to the PS covariates when not given.
+  xout_part <- if (length(rhs_parts) >= 4L && nzchar(rhs_parts[4])) {
+    rhs_parts[4]
+  } else {
+    xpart
+  }
 
   y <- as.numeric(eval(parse(text = yvar), envir = data))
   d <- as.numeric(eval(parse(text = dvar), envir = data))
   z <- as.numeric(eval(parse(text = zvar), envir = data))
   Xz <- stats::model.matrix(stats::as.formula(paste("~", xpart)), data = data)
+  Xout <- if (identical(xout_part, xpart)) {
+    Xz
+  } else {
+    stats::model.matrix(stats::as.formula(paste("~", xout_part)), data = data)
+  }
 
   n0 <- length(y)
-  if (length(d) != n0 || length(z) != n0 || nrow(Xz) != n0) {
+  if (length(d) != n0 || length(z) != n0 || nrow(Xz) != n0 ||
+      nrow(Xout) != n0) {
     stop("outcome, treatment, instrument, and covariates must have the same ",
          "number of observations (check for NAs in the covariates).",
          call. = FALSE)
@@ -55,7 +79,7 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
   }
   cl <- cluster
 
-  ok <- stats::complete.cases(y, d, z, Xz, w)
+  ok <- stats::complete.cases(y, d, z, Xz, Xout, w)
   if (!is.null(cl)) ok <- ok & !is.na(cl)
   keep <- which(ok)
   n <- length(keep)
@@ -63,17 +87,21 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
 
   y <- y[keep]; d <- d[keep]; z <- z[keep]; w <- w[keep]
   Xz <- Xz[keep, , drop = FALSE]
+  shared_x <- identical(xout_part, xpart)
+  Xout <- if (shared_x) Xz else Xout[keep, , drop = FALSE]
   cl <- if (is.null(cl)) NULL else cl[keep]
 
   check_binary(z, zvar, "instrument")
   check_binary(d, dvar, "treatment")
 
   Xz <- standardize_mm(Xz, w)
+  Xout <- if (shared_x) Xz else standardize_mm(Xout, w)
 
   ctx <- list(
     y = y, d = d, z = z, w = w, cluster = cl, n = n,
-    Xz = Xz, ivmodel = ivmodel,
-    yvar = yvar, dvar = dvar, zvar = zvar, xpart = xpart,
+    Xz = Xz, Xout = Xout, ivmodel = ivmodel,
+    yvar = yvar, dvar = dvar, zvar = zvar,
+    xpart = xpart, xout_part = xout_part,
     pstolerance = pstolerance, osample = osample
   )
 
@@ -89,9 +117,14 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
 #' treatment effects (LQTE) for the subpopulation of compliers, with a binary
 #' endogenous treatment and a binary instrument.
 #'
-#' @param formula A four-part formula `y ~ d | z | x`: outcome `y`, binary
-#'   treatment `d`, binary instrument `z`, and covariates `x` for the
-#'   instrument propensity score. The covariate part may be `1` or omitted.
+#' @param formula A multi-part formula `y ~ d | z | x_ps` or
+#'   `y ~ d | z | x_ps | x_out`: outcome `y`, binary treatment `d`, binary
+#'   instrument `z`, covariates `x_ps` for the instrument propensity score, and
+#'   optional covariates `x_out` for the outcome distribution regressions
+#'   (`method = "ra"`/`"aipw"`). When `x_out` is omitted it defaults to
+#'   `x_ps`; supplying a different `x_out` lets you exercise double robustness
+#'   by misspecifying one nuisance while keeping the other correct. Either
+#'   covariate part may be `1`, and the whole tail may be omitted (`y ~ d | z`).
 #' @param data A data frame.
 #' @param estimand `"lqte"` (default) for local quantile treatment effects or
 #'   `"ldte"` for local distributional treatment effects.
@@ -116,6 +149,11 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
 #' @param B Bootstrap replications for the `"ra"`/`"aipw"` LQTE standard
 #'   errors (ignored otherwise).
 #' @param seed Optional seed for the LQTE bootstrap.
+#' @param lqte_grid_n Number of grid points for the `"ra"`/`"aipw"` LQTE CDF
+#'   inversion (default 50).
+#' @param lqte_grid_span Length-2 vector of outcome quantile probabilities
+#'   bounding the inversion grid (default `c(0.01, 0.99)`). Widen toward
+#'   `c(0, 1)` to reach more extreme `tau`.
 #'
 #' @return An object of class `"drlateq"` with elements `estimates` (a data
 #'   frame), `vcov`, `call`, `estimand`, `method`, `subpop`, `h`, and `n`.
@@ -130,7 +168,8 @@ drlateq <- function(formula, data,
                     bandwidth = "plugin",
                     weights = NULL, cluster = NULL,
                     pstolerance = 1e-5, osample = FALSE,
-                    B = 999L, seed = NULL) {
+                    B = 999L, seed = NULL,
+                    lqte_grid_n = 50L, lqte_grid_span = c(0.01, 0.99)) {
   estimand <- match.arg(estimand)
   method <- match.arg(method)
   subpop <- match.arg(subpop)
@@ -146,9 +185,17 @@ drlateq <- function(formula, data,
          "\"late\" (compliers) is implemented so far.", call. = FALSE)
   }
 
+  if (!is.numeric(lqte_grid_span) || length(lqte_grid_span) != 2L ||
+      any(lqte_grid_span < 0) || any(lqte_grid_span > 1) ||
+      lqte_grid_span[1] >= lqte_grid_span[2]) {
+    stop("`lqte_grid_span` must be two increasing probabilities in [0, 1].",
+         call. = FALSE)
+  }
   ctx <- drlateq_ctx(formula, data, ivmodel = ps, weights = weights,
                      cluster = cluster, pstolerance = pstolerance,
                      osample = osample)
+  ctx$lqte_grid_n <- as.integer(lqte_grid_n)
+  ctx$lqte_grid_span <- lqte_grid_span
   h <- resolve_bw(bandwidth, ctx$y)
   augment <- method == "aipw"   # aipw: augmented; ra: regression only
 

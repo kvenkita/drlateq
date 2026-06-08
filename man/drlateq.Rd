@@ -19,13 +19,20 @@ drlateq(
   pstolerance = 1e-05,
   osample = FALSE,
   B = 999L,
-  seed = NULL
+  seed = NULL,
+  lqte_grid_n = 50L,
+  lqte_grid_span = c(0.01, 0.99)
 )
 }
 \arguments{
-\item{formula}{A four-part formula \code{y ~ d | z | x}: outcome \code{y}, binary
-treatment \code{d}, binary instrument \code{z}, and covariates \code{x} for the
-instrument propensity score. The covariate part may be \code{1} or omitted.}
+\item{formula}{A multi-part formula \code{y ~ d | z | x_ps} or
+\code{y ~ d | z | x_ps | x_out}: outcome \code{y}, binary treatment \code{d}, binary
+instrument \code{z}, covariates \code{x_ps} for the instrument propensity score, and
+optional covariates \code{x_out} for the outcome distribution regressions
+(\code{method = "ra"}/\code{"aipw"}). When \code{x_out} is omitted it defaults to
+\code{x_ps}; supplying a different \code{x_out} lets you exercise double robustness
+by misspecifying one nuisance while keeping the other correct. Either
+covariate part may be \code{1}, and the whole tail may be omitted (\code{y ~ d | z}).}
 
 \item{data}{A data frame.}
 
@@ -64,6 +71,13 @@ arrives in a later release.}
 errors (ignored otherwise).}
 
 \item{seed}{Optional seed for the LQTE bootstrap.}
+
+\item{lqte_grid_n}{Number of grid points for the \code{"ra"}/\code{"aipw"} LQTE CDF
+inversion (default 50).}
+
+\item{lqte_grid_span}{Length-2 vector of outcome quantile probabilities
+bounding the inversion grid (default \code{c(0.01, 0.99)}). Widen toward
+\code{c(0, 1)} to reach more extreme \code{tau}.}
 }
 \value{
 An object of class \code{"drlateq"} with elements \code{estimates} (a data

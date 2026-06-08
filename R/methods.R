@@ -71,7 +71,19 @@ confint.drlateq <- function(object, parm, level = 0.95,
   }
   rownames(ci) <- labs
   colnames(ci) <- paste0(format(100 * c(a, 1 - a), trim = TRUE), " %")
-  if (!missing(parm)) ci <- ci[parm, , drop = FALSE]
+  if (!missing(parm)) {
+    if (is.character(parm)) {
+      idx <- match(trimws(parm), trimws(labs))
+      if (anyNA(idx)) {
+        stop("`parm` name(s) not found: ",
+             paste(parm[is.na(idx)], collapse = ", "),
+             ". Available: ", paste(labs, collapse = ", "), call. = FALSE)
+      }
+      ci <- ci[idx, , drop = FALSE]
+    } else {
+      ci <- ci[parm, , drop = FALSE]
+    }
+  }
   ci
 }
 

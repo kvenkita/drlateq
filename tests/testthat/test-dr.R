@@ -1,14 +1,3 @@
-# Interior two-sided-compliance DGP (always-takers, never-takers, compliers);
-# all arms non-degenerate, so AIPW/RA distribution regressions are identified.
-dgp_interior <- function(n, seed = NULL) {
-  if (!is.null(seed)) set.seed(seed)
-  x <- rnorm(n)
-  z <- rbinom(n, 1, plogis(0.3 * x))
-  d <- rbinom(n, 1, plogis(-0.3 + 1.4 * z + 0.5 * x))
-  y <- 1 + d + x + rnorm(n)
-  data.frame(y = y, d = d, z = z, x = x)
-}
-
 test_that("IPW, RA, and AIPW LDTE agree under correct nuisance models", {
   dat <- dgp_interior(4000, seed = 11)
   g <- as.numeric(quantile(dat$y, c(.25, .5, .75)))

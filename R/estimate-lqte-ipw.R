@@ -20,11 +20,31 @@ make_diff_block <- function(ctx, eq, a, b, start) {
 
 #' Solve a smoothed complier-quantile estimating equation for one arm.
 #' `armw` is the per-observation weight D*kap (treated) or (D-1)*kap (untreated).
+#'
+#' The kappa reweight kap = Z/p - (1-Z)/(1-p) is signed, so the sample
+#' estimating function `f(q) = E_w[armw*(S(q)-tau)]` is not guaranteed monotone
+#' and `uniroot` can land on a spurious crossing or return a root outside the
+#' support under `extendInt`. We therefore validate the root and, on failure,
+#' fall back to inverting the rearranged (monotone, clamped) smoothed complier
+#' CDF on a fine grid.
 #' @noRd
 solve_cquantile <- function(armw, y, w, h, tau) {
   f <- function(q) wmean(armw * (smooth_ind(q, y, h) - tau), w)
   rng <- range(y)
-  stats::uniroot(f, interval = rng, extendInt = "yes", tol = 1e-8)$root
+  root <- tryCatch(
+    stats::uniroot(f, interval = rng, extendInt = "yes", tol = 1e-8)$root,
+    error = function(e) NA_real_
+  )
+  if (is.finite(root) && root >= rng[1] && root <= rng[2] &&
+      abs(f(root)) < 1e-6) {
+    return(root)
+  }
+  # Fallback: invert the monotone-rearranged smoothed complier CDF.
+  gq <- seq(rng[1], rng[2], length.out = 512L)
+  denom <- wmean(armw, w)
+  Fhat <- vapply(gq, function(q) wmean(armw * smooth_ind(q, y, h), w) / denom,
+                 numeric(1))
+  invert_cdf(gq, Fhat, tau)
 }
 
 #' Closed-form complier-quantile point estimates over a tau grid (no sandwich).
@@ -58,8 +78,11 @@ lqte_ipw <- function(ctx, tau, h) {
   contrast <- function(theta, layout)
     z * rw1(theta, layout) - (1 - z) * rw0(theta, layout)
 
-  # Per-tau block factory: own environment so closures capture q-names + tau.
+  # Per-tau block factory: own environment, and force() the promises now so the
+  # closures capture this iteration's tau rather than binding lazily to the
+  # final loop value (R's loop/closure late-binding trap).
   tau_blocks <- function(k, tau_k, q1_k, q0_k, lqte_k) {
+    force(tau_k); force(q1_k); force(q0_k); force(lqte_k)
     q1 <- paste0("q1_", k); q0 <- paste0("q0_", k); lk <- paste0("lqte_", k)
     list(
       make_custom_block(ctx, q1, q1_k, function(theta, layout)

@@ -3,7 +3,7 @@
 # The complier-CDF estimators evaluate E[w * 1{Y <= y0}]. Replacing the
 # indicator 1{Y <= y0} with a smooth kernel CDF makes every moment
 # differentiable in the parameters, so the numeric-Jacobian sandwich
-# (R/core/sandwich.R) propagates first-stage and density uncertainty
+# (R/core-sandwich.R) propagates first-stage and density uncertainty
 # automatically. As the bandwidth h -> 0 the smoothed indicator converges to
 # the step function, recovering the exact Abadie-kappa distributional
 # estimands.
@@ -20,11 +20,19 @@ smooth_ind <- function(y0, y, h) stats::pnorm((y0 - y) / h)
 #' @noRd
 smooth_dens <- function(y0, y, h) stats::dnorm((y0 - y) / h) / h
 
-#' Silverman-style plug-in bandwidth: c * sd(Y) * n^(-1/5).
-#' The default constant c = 1 is deliberately conservative; SE sensitivity to
-#' the bandwidth is reported and cross-checked against the bootstrap.
+#' Undersmoothing plug-in bandwidth: c * sd(Y) * n^(-2/7).
+#'
+#' The complier CDF/quantile is estimated from a smoothed estimating equation,
+#' so the smoothing bias enters the point estimate at order h^2. The
+#' density-optimal rate n^(-1/5) leaves a bias of order sqrt(n) * h^2 = O(n^0.1)
+#' that does NOT vanish relative to the sqrt(n) sampling error, so Wald
+#' intervals under-cover in the tails. The undersmoothing rate n^(-2/7) makes
+#' sqrt(n) * h^2 = O(n^(-1/14)) -> 0, restoring first-order valid inference,
+#' while nh = O(n^(5/7)) -> infinity keeps the smoothing well-defined. SE
+#' sensitivity to the bandwidth is reported and cross-checked against the
+#' (bandwidth-free) bootstrap.
 #' @noRd
-bw_plugin <- function(y, c = 1) c * stats::sd(y) * length(y)^(-1 / 5)
+bw_plugin <- function(y, c = 1) c * stats::sd(y) * length(y)^(-2 / 7)
 
 #' Resolve the user-facing `bandwidth` argument to a numeric h.
 #' Accepts "plugin" (default), a positive numeric, or a function of y.

@@ -10,6 +10,7 @@ ctx_resample_q <- function(ctx, idx) {
   b <- ctx
   b$y <- ctx$y[idx]; b$d <- ctx$d[idx]; b$z <- ctx$z[idx]; b$w <- ctx$w[idx]
   b$Xz <- ctx$Xz[idx, , drop = FALSE]
+  b$Xout <- if (is.null(ctx$Xout)) NULL else ctx$Xout[idx, , drop = FALSE]
   b$cluster <- if (is.null(ctx$cluster)) NULL else ctx$cluster[idx]
   b$n <- length(idx)
   b$osample <- TRUE                 # tolerate overlap edge cases within a draw
@@ -56,6 +57,7 @@ boot_effect <- function(ctx, effect_fun, p, B = 999L, level = 0.95,
     boot_draw_q(ctx, units, unit_rows, effect_fun, p))
   draws <- do.call(rbind, draws)
 
+  draws[!is.finite(draws)] <- NA_real_   # treat Inf/NaN draws as failures
   ok <- stats::complete.cases(draws)
   n_fail <- sum(!ok)
   if (n_fail > 0 && n_fail / B > 0.01) {

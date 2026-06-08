@@ -52,6 +52,7 @@ ldte_dr <- function(ctx, y_grid, h, augment) {
   denom <- cD$itt
 
   grid_blocks <- function(j, Sj, cS, ldte_j) {
+    force(Sj); force(cS); force(ldte_j)
     nS <- paste0("numS_", j); lj <- paste0("ldte_", j)
     c(itt_blocks(ctx, nS, Sj, cS, ew1, ew0, augment),
       list(make_ratio_block(ctx, lj, nS, "denom", ldte_j)))
@@ -75,11 +76,24 @@ ldte_dr <- function(ctx, y_grid, h, augment) {
                      integer(1))
   se <- sqrt(diag(V)[ldte_idx])
 
-  estimates <- data.frame(y = y_grid, F1 = F1, F0 = F0, ldte = ldte, se = se)
+  estimates <- data.frame(y = y_grid, F1 = clamp_cdf(y_grid, F1),
+                          F0 = clamp_cdf(y_grid, F0), ldte = ldte, se = se)
   Vsub <- V[ldte_idx, ldte_idx, drop = FALSE]
   dimnames(Vsub) <- list(paste0("ldte_", seq_len(ng)),
                          paste0("ldte_", seq_len(ng)))
   list(estimates = estimates, vcov = Vsub)
+}
+
+#' Clamp a CDF estimate to the unit interval and monotonize in y, for display.
+#' Operates in ascending-y order and returns values aligned to the input order.
+#' Only the reported F1/F0 columns are sanitized; the LDTE point estimate and
+#' its standard error (targeted directly by the sandwich) are unaffected.
+#' @noRd
+clamp_cdf <- function(y, Fhat) {
+  o <- order(y)
+  out <- numeric(length(Fhat))
+  out[o] <- cummax(pmin(pmax(Fhat[o], 0), 1))
+  out
 }
 
 #' Monotone-rearranged inversion of a DR/RA complier CDF on a fine grid.
@@ -98,12 +112,27 @@ invert_cdf <- function(y_grid, Fhat, tau) {
 }
 
 #' DR/RA LQTE point estimates by inverting the DR complier CDFs on a fine grid.
+#' Grid resolution and span come from `ctx` (set by `drlateq()` via
+#' `lqte_grid_n`/`lqte_grid_span`) with widened defaults; a `tau` outside the
+#' estimated CDF range is clamped to a grid endpoint and triggers a warning,
+#' since the inversion cannot reach it.
 #' @noRd
-lqte_dr_point <- function(ctx, tau, h, augment, grid_n = 50L) {
+lqte_dr_point <- function(ctx, tau, h, augment) {
+  grid_n <- if (is.null(ctx$lqte_grid_n)) 50L else ctx$lqte_grid_n
+  span <- if (is.null(ctx$lqte_grid_span)) c(0.01, 0.99) else ctx$lqte_grid_span
   yg <- as.numeric(stats::quantile(ctx$y,
-                                   probs = seq(0.02, 0.98, length.out = grid_n)))
+                                   probs = seq(span[1], span[2],
+                                               length.out = grid_n)))
   yg <- sort(unique(yg))
   pt <- dr_cdf_point(ctx, yg, h, augment)
+  rearr <- function(F) cummax(pmin(pmax(F, 0), 1))
+  r1 <- range(rearr(pt$F1)); r0 <- range(rearr(pt$F0))
+  if (any(tau < r1[1] | tau > r1[2] | tau < r0[1] | tau > r0[2])) {
+    warning("some requested `tau` fall outside the estimated complier-CDF ",
+            "range on the inversion grid; those quantiles are clamped to the ",
+            "grid endpoints and may be biased. Widen `lqte_grid_span` or avoid ",
+            "extreme `tau`.", call. = FALSE)
+  }
   q1 <- invert_cdf(yg, pt$F1, tau)
   q0 <- invert_cdf(yg, pt$F0, tau)
   list(q1 = q1, q0 = q0, lqte = q1 - q0)

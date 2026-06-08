@@ -2,6 +2,31 @@
 
 Initial development version.
 
+## Review hardening
+
+* **Correctness:** the per-grid-point and per-tau block factories now `force()`
+  the smoothed indicator (and the ITT response) so each stacked moment captures
+  its own grid point. Previously these values bound lazily to the final loop
+  iteration, corrupting every analytic standard error except the last point.
+  Regression tests assert that a point's standard error is identical whether it
+  is fitted alone or as part of a grid.
+* **Inference:** the default plug-in bandwidth now uses the undersmoothing rate
+  `n^(-2/7)` instead of the density-optimal `n^(-1/5)`, so the smoothing bias is
+  first-order negligible and Wald intervals keep their nominal coverage in the
+  tails.
+* **Double robustness, made testable:** the formula grammar gains an optional
+  fourth part, `y ~ d | z | x_ps | x_out`, giving the instrument propensity
+  score and the outcome distribution regressions separate covariates. Misspecify
+  one while keeping the other correct to exercise (and test) the doubly-robust
+  property; `x_out` defaults to `x_ps` when omitted.
+* **Robustness:** the IPW quantile solver validates its root and falls back to
+  monotone CDF inversion when the signed-kappa estimating function is
+  non-monotone; the DR-LQTE inversion grid is widened and user-controllable
+  (`lqte_grid_n`, `lqte_grid_span`) and warns when an extreme `tau` is clamped;
+  reported complier CDFs are clamped to `[0, 1]` and rearranged monotone;
+  `confint()` accepts effect labels by name; non-finite bootstrap draws are
+  treated as failures.
+
 ## Milestone 2 (doubly-robust estimators)
 
 * `method = "ra"` (regression adjustment) and `method = "aipw"` (augmented

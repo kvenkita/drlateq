@@ -8,6 +8,11 @@
 #   num0_j/denom0 = E[(D-1) * kap * S_j] / E[(D-1)*kap] = F_{Y(0)|complier}(y_j)
 # with kap = Z/p - (1-Z)/(1-p), and
 #   LDTE(y_j) = F1(y_j) - F0(y_j).
+# Note kap here is the instrument Horvitz-Thompson reweight (E[kap] = 0), not
+# Abadie's kappa itself (kappa = 1 - (1-D)Z/p - D(1-Z)/(1-p)). The ratios above
+# are the Abadie-Angrist-Imbens kappa-weighted complier moments E[D*kap*g] /
+# E[D*kap]: multiplying the reweight by D (resp. D-1) and normalizing recovers
+# the treated- (resp. untreated-) complier expectation.
 # denom1 (= gamma1, treated-complier mass) and denom0 (= gamma0) are shared
 # across grid points; the per-grid-point pieces are num1_j, num0_j, ldte_j.
 
@@ -90,9 +95,11 @@ ldte_ipw <- function(ctx, y_grid, h) {
   ))
 
   # Per-grid-point block factory. Taking (j, Sj, ...) as arguments gives each
-  # call its own environment, so the moment closures capture the correct
-  # equation names and smoothed indicator (avoids R's loop late-binding trap).
+  # call its own environment; force() evaluates the promises now so the moment
+  # closures capture this iteration's smoothed indicator rather than binding
+  # lazily to the final loop value (R's loop/closure late-binding trap).
   grid_blocks <- function(j, Sj, num1_j, num0_j, ldte_j) {
+    force(Sj); force(num1_j); force(num0_j); force(ldte_j)
     n1 <- paste0("num1_", j); n0 <- paste0("num0_", j); lj <- paste0("ldte_", j)
     list(
       make_custom_block(ctx, n1, num1_j, function(theta, layout)
@@ -119,7 +126,8 @@ ldte_ipw <- function(ctx, y_grid, h) {
                      integer(1))
   se <- sqrt(diag(V)[ldte_idx])
 
-  estimates <- data.frame(y = y_grid, F1 = F1, F0 = F0, ldte = ldte, se = se)
+  estimates <- data.frame(y = y_grid, F1 = clamp_cdf(y_grid, F1),
+                          F0 = clamp_cdf(y_grid, F0), ldte = ldte, se = se)
   Vsub <- V[ldte_idx, ldte_idx, drop = FALSE]
   dimnames(Vsub) <- list(paste0("ldte_", seq_len(ng)),
                          paste0("ldte_", seq_len(ng)))

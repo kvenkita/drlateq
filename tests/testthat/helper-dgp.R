@@ -22,3 +22,14 @@ dgp_endogenous <- function(n, seed = NULL) {
   y <- 1 + d + x + u
   data.frame(y = y, d = d, z = z, x = x)
 }
+
+# Interior two-sided-compliance DGP (always-takers, never-takers, compliers);
+# all arms non-degenerate, so AIPW/RA distribution regressions are identified.
+dgp_interior <- function(n, seed = NULL) {
+  if (!is.null(seed)) set.seed(seed)
+  x <- rnorm(n)
+  z <- rbinom(n, 1, plogis(0.3 * x))
+  d <- rbinom(n, 1, plogis(-0.3 + 1.4 * z + 0.5 * x))
+  y <- 1 + d + x + rnorm(n)
+  data.frame(y = y, d = d, z = z, x = x)
+}

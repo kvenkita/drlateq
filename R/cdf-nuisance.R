@@ -27,13 +27,13 @@ fit_arm_reg <- function(ctx, R, family, arm) {
     const <- if (length(Rsub)) Rsub[1L] else 0
     return(list(coefs = NULL, mu = rep(const, ctx$n), const = const))
   }
-  b <- fit_wglm(R, ctx$Xz, family, ctx$w, subset)
+  b <- fit_wglm(R, ctx$Xout, family, ctx$w, subset)
   if (anyNA(b) || any(!is.finite(b))) {
     stop("a distribution regression failed to converge (near-degenerate ",
          "arm). Coarsen the grid, widen the bandwidth, or use method = ",
          "\"ipw\".", call. = FALSE)
   }
-  list(coefs = b, mu = predict_glm(b, ctx$Xz, family), const = NULL)
+  list(coefs = b, mu = predict_glm(b, ctx$Xout, family), const = NULL)
 }
 
 #' Fit arm-wise distribution regressions for a response R and return the
@@ -63,22 +63,23 @@ itt_components <- function(ctx, R, family = "binomial", augment = TRUE) {
 #' the PS linear index) when augmenting, or NULL for RA.
 #' @noRd
 itt_blocks <- function(ctx, eq, R, comp, ew1, ew0, augment = TRUE) {
+  force(R)  # the ITT closure references R lazily; pin it to this call's value
   family <- comp$family
   r1 <- paste0(eq, "_r1"); r0 <- paste0(eq, "_r0")
   # Degenerate arm (one-sided noncompliance): use the constant prediction and
   # add no regression block for that arm.
-  pred1 <- if (is.null(comp$const1)) pred_fun(ctx, r1, family, ctx$Xz) else
-    pred_fun(ctx, r1, family, ctx$Xz, degenerate_value = comp$const1)
-  pred0 <- if (is.null(comp$const0)) pred_fun(ctx, r0, family, ctx$Xz) else
-    pred_fun(ctx, r0, family, ctx$Xz, degenerate_value = comp$const0)
+  pred1 <- if (is.null(comp$const1)) pred_fun(ctx, r1, family, ctx$Xout) else
+    pred_fun(ctx, r1, family, ctx$Xout, degenerate_value = comp$const1)
+  pred0 <- if (is.null(comp$const0)) pred_fun(ctx, r0, family, ctx$Xout) else
+    pred_fun(ctx, r0, family, ctx$Xout, degenerate_value = comp$const0)
   reg_blocks <- list()
   if (is.null(comp$const1)) {
     reg_blocks <- c(reg_blocks,
-      list(make_glm_block(ctx, r1, family, ctx$Xz, R, 1, rw_one(ctx), comp$bR1)))
+      list(make_glm_block(ctx, r1, family, ctx$Xout, R, 1, rw_one(ctx), comp$bR1)))
   }
   if (is.null(comp$const0)) {
     reg_blocks <- c(reg_blocks,
-      list(make_glm_block(ctx, r0, family, ctx$Xz, R, 0, rw_one(ctx), comp$bR0)))
+      list(make_glm_block(ctx, r0, family, ctx$Xout, R, 0, rw_one(ctx), comp$bR0)))
   }
   itt_blk <- make_custom_block(ctx, eq, comp$itt, function(theta, layout) {
     m1 <- pred1(theta, layout); m0 <- pred0(theta, layout)
