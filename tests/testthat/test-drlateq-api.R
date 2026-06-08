@@ -21,7 +21,7 @@ test_that("Wald confint has the right shape and brackets the estimate", {
 
 test_that("unimplemented options error informatively", {
   dat <- dgp_endogenous(300, seed = 9)
-  expect_error(drlateq(y ~ d | z | x, data = dat, method = "aipw"),
+  expect_error(drlateq(y ~ d | z | x, data = dat, method = "ipwra"),
                "not available")
   expect_error(drlateq(y ~ d | z | x, data = dat, subpop = "latt"),
                "not available")

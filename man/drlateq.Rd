@@ -17,7 +17,9 @@ drlateq(
   weights = NULL,
   cluster = NULL,
   pstolerance = 1e-05,
-  osample = FALSE
+  osample = FALSE,
+  B = 999L,
+  seed = NULL
 )
 }
 \arguments{
@@ -30,9 +32,11 @@ instrument propensity score. The covariate part may be \code{1} or omitted.}
 \item{estimand}{\code{"lqte"} (default) for local quantile treatment effects or
 \code{"ldte"} for local distributional treatment effects.}
 
-\item{method}{Estimator. In this release only \code{"ipw"} (Abadie-kappa
-weighting) is available; \code{"ra"}, \code{"aipw"}, and \code{"ipwra"} arrive in a
-later release.}
+\item{method}{Estimator: \code{"ipw"} (Abadie-kappa weighting), \code{"ra"}
+(regression adjustment via distribution regression), or \code{"aipw"}
+(augmented IPW; doubly robust). \code{"ipwra"} (normalized AIPW) is not yet
+available. For \code{estimand = "lqte"} the \code{"ra"}/\code{"aipw"} standard errors
+are obtained by the bootstrap (see \code{B}).}
 
 \item{tau}{For \code{estimand = "lqte"}, a vector of probabilities in (0, 1).}
 
@@ -55,6 +59,11 @@ arrives in a later release.}
 \item{pstolerance}{Overlap tolerance for the propensity score.}
 
 \item{osample}{If \code{TRUE}, do not error on overlap violations.}
+
+\item{B}{Bootstrap replications for the \code{"ra"}/\code{"aipw"} LQTE standard
+errors (ignored otherwise).}
+
+\item{seed}{Optional seed for the LQTE bootstrap.}
 }
 \value{
 An object of class \code{"drlateq"} with elements \code{estimates} (a data

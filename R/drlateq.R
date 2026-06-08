@@ -95,9 +95,11 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
 #' @param data A data frame.
 #' @param estimand `"lqte"` (default) for local quantile treatment effects or
 #'   `"ldte"` for local distributional treatment effects.
-#' @param method Estimator. In this release only `"ipw"` (Abadie-kappa
-#'   weighting) is available; `"ra"`, `"aipw"`, and `"ipwra"` arrive in a
-#'   later release.
+#' @param method Estimator: `"ipw"` (Abadie-kappa weighting), `"ra"`
+#'   (regression adjustment via distribution regression), or `"aipw"`
+#'   (augmented IPW; doubly robust). `"ipwra"` (normalized AIPW) is not yet
+#'   available. For `estimand = "lqte"` the `"ra"`/`"aipw"` standard errors
+#'   are obtained by the bootstrap (see `B`).
 #' @param tau For `estimand = "lqte"`, a vector of probabilities in (0, 1).
 #' @param y_grid For `estimand = "ldte"`, a vector of outcome values at which
 #'   to evaluate the distributional effect. Defaults to the deciles of `y`.
@@ -111,6 +113,9 @@ drlateq_ctx <- function(formula, data, ivmodel = "logit",
 #' @param cluster Optional cluster identifier for cluster-robust variance.
 #' @param pstolerance Overlap tolerance for the propensity score.
 #' @param osample If `TRUE`, do not error on overlap violations.
+#' @param B Bootstrap replications for the `"ra"`/`"aipw"` LQTE standard
+#'   errors (ignored otherwise).
+#' @param seed Optional seed for the LQTE bootstrap.
 #'
 #' @return An object of class `"drlateq"` with elements `estimates` (a data
 #'   frame), `vcov`, `call`, `estimand`, `method`, `subpop`, `h`, and `n`.
@@ -124,17 +129,17 @@ drlateq <- function(formula, data,
                     ps = c("logit", "cbps", "ipt", "probit"),
                     bandwidth = "plugin",
                     weights = NULL, cluster = NULL,
-                    pstolerance = 1e-5, osample = FALSE) {
+                    pstolerance = 1e-5, osample = FALSE,
+                    B = 999L, seed = NULL) {
   estimand <- match.arg(estimand)
   method <- match.arg(method)
   subpop <- match.arg(subpop)
   ps <- match.arg(ps)
   cl <- match.call()
 
-  if (method != "ipw") {
-    stop("method = \"", method, "\" is not available in this release; ",
-         "only \"ipw\" (Abadie-kappa weighting) is implemented so far.",
-         call. = FALSE)
+  if (method == "ipwra") {
+    stop("method = \"ipwra\" (normalized AIPW) is not available in this ",
+         "release; use \"aipw\", \"ra\", or \"ipw\".", call. = FALSE)
   }
   if (subpop != "late") {
     stop("subpop = \"latt\" is not available in this release; only ",
@@ -145,17 +150,23 @@ drlateq <- function(formula, data,
                      cluster = cluster, pstolerance = pstolerance,
                      osample = osample)
   h <- resolve_bw(bandwidth, ctx$y)
+  augment <- method == "aipw"   # aipw: augmented; ra: regression only
 
   if (estimand == "ldte") {
     if (is.null(y_grid)) {
       y_grid <- as.numeric(stats::quantile(ctx$y, probs = seq(0.1, 0.9, 0.1)))
     }
-    out <- ldte_ipw(ctx, y_grid = y_grid, h = h)
+    out <- switch(method,
+      ipw = ldte_ipw(ctx, y_grid = y_grid, h = h),
+      ldte_dr(ctx, y_grid = y_grid, h = h, augment = augment))
   } else {
     if (any(tau <= 0 | tau >= 1)) {
       stop("`tau` must lie strictly in (0, 1).", call. = FALSE)
     }
-    out <- lqte_ipw(ctx, tau = sort(unique(tau)), h = h)
+    tau <- sort(unique(tau))
+    out <- switch(method,
+      ipw = lqte_ipw(ctx, tau = tau, h = h),
+      lqte_dr(ctx, tau = tau, h = h, augment = augment, B = B, seed = seed))
   }
 
   structure(

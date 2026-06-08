@@ -28,20 +28,12 @@ boot_draw_q <- function(ctx, units, unit_rows, effect_fun, p) {
   )
 }
 
-#' Run the bootstrap for a fitted drlateq object.
-#' Returns list(se, ci, reps, reps_ok) for the effect estimates.
+#' Generic cluster-aware bootstrap for any effect function of a resampled ctx.
+#' `effect_fun(ctx)` must return a length-`p` numeric vector.
+#' Returns list(se, ci, reps, reps_ok).
 #' @noRd
-drlateq_boot <- function(fit, B = 999L, level = 0.95, seed = NULL) {
-  ctx <- fit$ctx; h <- fit$h
-  if (fit$estimand == "lqte") {
-    grid <- fit$estimates$tau
-    effect_fun <- function(c2) lqte_point(c2, grid, h)$lqte
-  } else {
-    grid <- fit$estimates$y
-    effect_fun <- function(c2) ldte_point(c2, grid, h)$ldte
-  }
-  p <- length(grid)
-
+boot_effect <- function(ctx, effect_fun, p, B = 999L, level = 0.95,
+                        seed = NULL) {
   if (is.null(ctx$cluster)) {
     units <- seq_len(ctx$n)
     unit_rows <- as.list(units)
@@ -79,4 +71,27 @@ drlateq_boot <- function(fit, B = 999L, level = 0.95, seed = NULL) {
   a <- (1 - level) / 2
   ci <- t(apply(good, 2, stats::quantile, probs = c(a, 1 - a)))
   list(se = apply(good, 2, stats::sd), ci = ci, reps = B, reps_ok = nrow(good))
+}
+
+#' Bootstrap a fitted drlateq object (dispatches on estimand and method).
+#' @noRd
+drlateq_boot <- function(fit, B = 999L, level = 0.95, seed = NULL) {
+  ctx <- fit$ctx; h <- fit$h
+  aug <- fit$method == "aipw"
+  if (fit$estimand == "lqte") {
+    grid <- fit$estimates$tau
+    effect_fun <- if (fit$method == "ipw") {
+      function(c2) lqte_point(c2, grid, h)$lqte
+    } else {
+      function(c2) lqte_dr_point(c2, grid, h, augment = aug)$lqte
+    }
+  } else {
+    grid <- fit$estimates$y
+    effect_fun <- if (fit$method == "ipw") {
+      function(c2) ldte_point(c2, grid, h)$ldte
+    } else {
+      function(c2) dr_cdf_point(c2, grid, h, augment = aug)$ldte
+    }
+  }
+  boot_effect(ctx, effect_fun, length(grid), B = B, level = level, seed = seed)
 }

@@ -2,6 +2,25 @@
 
 Initial development version.
 
+## Milestone 2 (doubly-robust estimators)
+
+* `method = "ra"` (regression adjustment) and `method = "aipw"` (augmented
+  IPW; doubly robust) for both LDTE and LQTE. The outcome nuisance is a
+  distribution regression — a fractional logit of the smoothed indicator at
+  each grid point — so the complier CDFs come from doubly-robust ITT
+  contrasts: consistent if either the instrument propensity score or the
+  distribution regressions are correct.
+* LDTE standard errors for `ra`/`aipw` come from the stacked smoothed-EE
+  sandwich; LQTE point estimates invert the doubly-robust complier CDFs and
+  their standard errors come from the cluster-aware bootstrap.
+* One-sided-noncompliance guard: a distribution-regression arm with no
+  within-arm response variation falls back to its constant mean instead of a
+  divergent fit.
+* `plot()` draws the effect curve (LQTE over tau, or LDTE over y) with a
+  pointwise confidence band.
+* Validated: IPW, RA, and AIPW agree under correct nuisances; AIPW remains
+  close to the benchmark when the propensity score is misspecified.
+
 ## Milestone 1 (architecture)
 
 * `drlateq()` estimates local distributional treatment effects (LDTE) and
