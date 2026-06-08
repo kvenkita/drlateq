@@ -3,6 +3,13 @@
 
 # drlateq
 
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/kvenkita/drlateq/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kvenkita/drlateq/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+<!-- badges: end -->
+
 > Doubly-robust local **distributional** and **quantile** treatment
 > effects for compliers, with a binary endogenous treatment and a binary
 > instrument.
@@ -10,7 +17,7 @@
 drlateq estimates how an endogenous binary treatment reshapes the
 *entire* outcome distribution of compliers — not just its mean. It is
 the distributional sibling of
-[drlate](https://github.com/kailasv/drlate) (doubly-robust mean
+[drlate](https://github.com/kvenkita/drlate) (doubly-robust mean
 LATE/LATT), extending the same stacked M-estimation machinery from the
 average effect to the local distributional treatment effect (LDTE) and
 the local quantile treatment effect (LQTE).
@@ -31,7 +38,7 @@ bandwidth-free cross-check.
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("kailasv/drlateq")
+remotes::install_github("kvenkita/drlateq")
 ```
 
 ## Quick start

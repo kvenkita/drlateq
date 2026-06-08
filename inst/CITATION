@@ -6,7 +6,7 @@ bibentry(
   author   = person("Kailas", "Venkitasubramanian"),
   year     = "2026",
   note     = "R package version 0.0.0.9000",
-  url      = "https://github.com/kailasv/drlateq"
+  url      = "https://github.com/kvenkita/drlateq"
 )
 
 citFooter("Please also cite the underlying methodology: Imbens & Angrist (1994, Econometrica); Abadie, Angrist & Imbens (2002, Econometrica); Frolich & Melly (2013, JBES).")

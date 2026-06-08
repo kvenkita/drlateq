@@ -10,8 +10,9 @@ Estimates local distributional treatment effects (LDTE) and local quantile treat
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/kailasv/drlateq}
-  \item Report bugs at \url{https://github.com/kailasv/drlateq/issues}
+  \item \url{https://github.com/kvenkita/drlateq}
+  \item \url{https://kvenkita.github.io/drlateq/}
+  \item Report bugs at \url{https://github.com/kvenkita/drlateq/issues}
 }
 
 }

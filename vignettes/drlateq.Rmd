@@ -239,7 +239,7 @@ is a sign that the grid or sample is too thin to resolve the quantile.
 ## 9. Where drlateq sits
 
 drlateq is the distributional sibling of
-[drlate](https://github.com/kailasv/drlate), which estimates the doubly-robust
+[drlate](https://github.com/kvenkita/drlate), which estimates the doubly-robust
 *mean* LATE (and LATT). It extends that machinery from the mean to the full
 outcome distribution. Relative to existing IV-quantile software in R, it is the
 estimator that (i) targets the *unconditional* complier distribution under a

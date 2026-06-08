@@ -218,5 +218,5 @@ endogenous; you have a binary (or you have coarsened to binary) instrument; you
 believe the usual LATE assumptions (relevance, exclusion, monotonicity); and you
 care about more than the average — the tails, the spread, the median, the shape.
 If you only need the average effect, the sibling package
-[drlate](https://github.com/kailasv/drlate) is the right tool. If you want the
+[drlate](https://github.com/kvenkita/drlate) is the right tool. If you want the
 formal treatment and the full argument reference, read `vignette("drlateq")`.

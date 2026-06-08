@@ -34,5 +34,5 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 LazyData: true
-URL: https://github.com/kailasv/drlateq
-BugReports: https://github.com/kailasv/drlateq/issues
+URL: https://github.com/kvenkita/drlateq, https://kvenkita.github.io/drlateq/
+BugReports: https://github.com/kvenkita/drlateq/issues
