@@ -1,6 +1,6 @@
-# drlateq 0.0.0.9000
+# drlateq 0.1.0
 
-Initial development version.
+First public release.
 
 ## Review hardening
 
