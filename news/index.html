@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">drlateq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,10 +38,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.0.9000" id="drlateq-0009000">drlateq 0.0.0.9000<a class="anchor" aria-label="anchor" href="#drlateq-0009000"></a></h2>
-<p>Initial development version.</p>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="drlateq-010">drlateq 0.1.0<a class="anchor" aria-label="anchor" href="#drlateq-010"></a></h2>
+<p>First public release.</p>
 <div class="section level3">
-<h3 id="review-hardening-0-0-0-9000">Review hardening<a class="anchor" aria-label="anchor" href="#review-hardening-0-0-0-9000"></a></h3>
+<h3 id="review-hardening-0-1-0">Review hardening<a class="anchor" aria-label="anchor" href="#review-hardening-0-1-0"></a></h3>
 <ul><li>
 <strong>Stability:</strong> the distribution-regression arm fit now falls back to the constant arm mean when the smoothed-indicator response is near-constant or pinned against 0/1 (extreme grid points), and squeezes the fractional-logit response away from the boundary. This removes an intermittent C-level crash in the doubly-robust LQTE bootstrap, where extreme inversion-grid points could feed non-finite working weights into the GLM’s least-squares step.</li>
 <li>
@@ -54,7 +54,7 @@
 <strong>Robustness:</strong> the IPW quantile solver validates its root and falls back to monotone CDF inversion when the signed-kappa estimating function is non-monotone; the DR-LQTE inversion grid is widened and user-controllable (<code>lqte_grid_n</code>, <code>lqte_grid_span</code>) and warns when an extreme <code>tau</code> is clamped; reported complier CDFs are clamped to <code>[0, 1]</code> and rearranged monotone; <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> accepts effect labels by name; non-finite bootstrap draws are treated as failures.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="milestone-doubly-robust-estimators-0-0-0-9000">Milestone 2 (doubly-robust estimators)<a class="anchor" aria-label="anchor" href="#milestone-doubly-robust-estimators-0-0-0-9000"></a></h3>
+<h3 id="milestone-doubly-robust-estimators-0-1-0">Milestone 2 (doubly-robust estimators)<a class="anchor" aria-label="anchor" href="#milestone-doubly-robust-estimators-0-1-0"></a></h3>
 <ul><li>
 <code>method = "ra"</code> (regression adjustment) and <code>method = "aipw"</code> (augmented IPW; doubly robust) for both LDTE and LQTE. The outcome nuisance is a distribution regression — a fractional logit of the smoothed indicator at each grid point — so the complier CDFs come from doubly-robust ITT contrasts: consistent if either the instrument propensity score or the distribution regressions are correct.</li>
 <li>LDTE standard errors for <code>ra</code>/<code>aipw</code> come from the stacked smoothed-EE sandwich; LQTE point estimates invert the doubly-robust complier CDFs and their standard errors come from the cluster-aware bootstrap.</li>
@@ -64,7 +64,7 @@
 <li>Validated: IPW, RA, and AIPW agree under correct nuisances; AIPW remains close to the benchmark when the propensity score is misspecified.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="milestone-architecture-0-0-0-9000">Milestone 1 (architecture)<a class="anchor" aria-label="anchor" href="#milestone-architecture-0-0-0-9000"></a></h3>
+<h3 id="milestone-architecture-0-1-0">Milestone 1 (architecture)<a class="anchor" aria-label="anchor" href="#milestone-architecture-0-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/drlateq.html">drlateq()</a></code> estimates local distributional treatment effects (LDTE) and local quantile treatment effects (LQTE) for compliers, with a binary endogenous treatment and a binary instrument.</li>
 <li>IPW (Abadie-kappa) complier-CDF estimator: the normalized kappa-weighting machinery with the outcome replaced by a smoothed indicator, giving the treated- and untreated-complier potential-outcome CDFs, their difference (LDTE), and — via smoothed-quantile estimating equations — the LQTE.</li>

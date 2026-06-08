@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">drlateq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -328,7 +328,7 @@ expression.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">20240608</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Treatment compresses the upper tail of the complier distribution.</span></span>
-<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">6000</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">2500</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">0.25</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span> <span class="op">+</span> <span class="fl">1.3</span> <span class="op">*</span> <span class="va">z</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
@@ -345,19 +345,19 @@ expression.</p>
 <span>                method <span class="op">=</span> <span class="st">"aipw"</span>, y_grid <span class="op">=</span> <span class="va">grid</span><span class="op">)</span></span>
 <span><span class="va">ldte</span></span>
 <span><span class="co">#&gt; Local Distributional Treatment Effects (LDTE) </span></span>
-<span><span class="co">#&gt; Compliers; method = aipw, instrument PS = logit, n = 6000</span></span>
-<span><span class="co">#&gt; Smoothing bandwidth h = 0.09548</span></span>
+<span><span class="co">#&gt; Compliers; method = aipw, instrument PS = logit, n = 2500</span></span>
+<span><span class="co">#&gt; Smoothing bandwidth h = 0.1227</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;            y     F1     F0    LDTE     SE       z Pr(&gt;|z|)</span></span>
-<span><span class="co">#&gt;  [1,] 1.6223 0.0721 0.1678 -0.0957 0.0225 -4.2487   0.0000</span></span>
-<span><span class="co">#&gt;  [2,] 2.1343 0.1822 0.2592 -0.0769 0.0296 -2.5948   0.0095</span></span>
-<span><span class="co">#&gt;  [3,] 2.4571 0.2873 0.3461 -0.0587 0.0334 -1.7562   0.0790</span></span>
-<span><span class="co">#&gt;  [4,] 2.7551 0.4294 0.4212  0.0083 0.0356  0.2326   0.8161</span></span>
-<span><span class="co">#&gt;  [5,] 3.0309 0.5463 0.4831  0.0633 0.0361  1.7523   0.0797</span></span>
-<span><span class="co">#&gt;  [6,] 3.2890 0.6426 0.5531  0.0895 0.0356  2.5139   0.0119</span></span>
-<span><span class="co">#&gt;  [7,] 3.5801 0.7622 0.6275  0.1347 0.0335  4.0218   0.0001</span></span>
-<span><span class="co">#&gt;  [8,] 3.9255 0.8874 0.7021  0.1853 0.0293  6.3209   0.0000</span></span>
-<span><span class="co">#&gt;  [9,] 4.3907 0.9658 0.8145  0.1513 0.0225  6.7174   0.0000</span></span>
+<span><span class="co">#&gt;  [1,] 1.5700 0.0589 0.2187 -0.1598 0.0337 -4.7435   0.0000</span></span>
+<span><span class="co">#&gt;  [2,] 2.1223 0.1881 0.3100 -0.1218 0.0446 -2.7320   0.0063</span></span>
+<span><span class="co">#&gt;  [3,] 2.4529 0.2921 0.4136 -0.1215 0.0504 -2.4123   0.0159</span></span>
+<span><span class="co">#&gt;  [4,] 2.7469 0.4150 0.5143 -0.0992 0.0537 -1.8467   0.0648</span></span>
+<span><span class="co">#&gt;  [5,] 2.9905 0.5551 0.5669 -0.0119 0.0544 -0.2180   0.8274</span></span>
+<span><span class="co">#&gt;  [6,] 3.2427 0.6570 0.6113  0.0457 0.0536  0.8528   0.3938</span></span>
+<span><span class="co">#&gt;  [7,] 3.5452 0.7521 0.6761  0.0760 0.0509  1.4942   0.1351</span></span>
+<span><span class="co">#&gt;  [8,] 3.8861 0.8459 0.7440  0.1019 0.0450  2.2660   0.0235</span></span>
+<span><span class="co">#&gt;  [9,] 4.4017 0.9552 0.8279  0.1273 0.0339  3.7579   0.0002</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ldte</span><span class="op">)</span></span></code></pre></div>
 <p><img src="drlateq_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="672"></p>
 <p>The estimated complier CDFs are returned, clamped to
@@ -366,16 +366,16 @@ and rearranged to be monotone, in the <code>F1</code>/<code>F0</code>
 columns:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ldte</span><span class="op">$</span><span class="va">estimates</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="st">"F1"</span>, <span class="st">"F0"</span>, <span class="st">"ldte"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;               y         F1        F0         ldte         se</span></span>
-<span><span class="co">#&gt; ldte_1 1.622315 0.07208635 0.1678130 -0.095726661 0.02253106</span></span>
-<span><span class="co">#&gt; ldte_2 2.134317 0.18222695 0.2591574 -0.076930437 0.02964767</span></span>
-<span><span class="co">#&gt; ldte_3 2.457095 0.28733761 0.3460561 -0.058718464 0.03343418</span></span>
-<span><span class="co">#&gt; ldte_4 2.755071 0.42943668 0.4211557  0.008280948 0.03560637</span></span>
-<span><span class="co">#&gt; ldte_5 3.030888 0.54632021 0.4830607  0.063259492 0.03610014</span></span>
-<span><span class="co">#&gt; ldte_6 3.289038 0.64259647 0.5530666  0.089529881 0.03561403</span></span>
-<span><span class="co">#&gt; ldte_7 3.580077 0.76219580 0.6274929  0.134702859 0.03349313</span></span>
-<span><span class="co">#&gt; ldte_8 3.925479 0.88743342 0.7021012  0.185332252 0.02932073</span></span>
-<span><span class="co">#&gt; ldte_9 4.390658 0.96583809 0.8145455  0.151292583 0.02252246</span></span></code></pre></div>
+<span><span class="co">#&gt;               y         F1        F0        ldte         se</span></span>
+<span><span class="co">#&gt; ldte_1 1.570001 0.05892765 0.2187463 -0.15981863 0.03369198</span></span>
+<span><span class="co">#&gt; ldte_2 2.122295 0.18811934 0.3099552 -0.12183583 0.04459542</span></span>
+<span><span class="co">#&gt; ldte_3 2.452876 0.29212473 0.4135942 -0.12146946 0.05035406</span></span>
+<span><span class="co">#&gt; ldte_4 2.746945 0.41501381 0.5142559 -0.09924206 0.05374116</span></span>
+<span><span class="co">#&gt; ldte_5 2.990476 0.55508501 0.5669443 -0.01185927 0.05440267</span></span>
+<span><span class="co">#&gt; ldte_6 3.242704 0.65701891 0.6112894  0.04572950 0.05362512</span></span>
+<span><span class="co">#&gt; ldte_7 3.545203 0.75213637 0.6761260  0.07601042 0.05087005</span></span>
+<span><span class="co">#&gt; ldte_8 3.886149 0.84589723 0.7439962  0.10190105 0.04497017</span></span>
+<span><span class="co">#&gt; ldte_9 4.401726 0.95522183 0.8278725  0.12734935 0.03388827</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="lqte-across-quantiles">LQTE across quantiles<a class="anchor" aria-label="anchor" href="#lqte-across-quantiles"></a>
@@ -390,19 +390,19 @@ is much slower — see the note below.)</p>
 <span>                method <span class="op">=</span> <span class="st">"ipw"</span>, tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">lqte</span></span>
 <span><span class="co">#&gt; Local Quantile Treatment Effects (LQTE) </span></span>
-<span><span class="co">#&gt; Compliers; method = ipw, instrument PS = logit, n = 6000</span></span>
-<span><span class="co">#&gt; Smoothing bandwidth h = 0.09548</span></span>
+<span><span class="co">#&gt; Compliers; method = ipw, instrument PS = logit, n = 2500</span></span>
+<span><span class="co">#&gt; Smoothing bandwidth h = 0.1227</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;       tau     q1     q0    LQTE     SE       z Pr(&gt;|z|)</span></span>
-<span><span class="co">#&gt;  [1,] 0.1 1.7660 1.1766  0.5894 0.1408  4.1876   0.0000</span></span>
-<span><span class="co">#&gt;  [2,] 0.2 2.1954 1.7880  0.4074 0.1289  3.1592   0.0016</span></span>
-<span><span class="co">#&gt;  [3,] 0.3 2.4812 2.2917  0.1896 0.0925  2.0484   0.0405</span></span>
-<span><span class="co">#&gt;  [4,] 0.4 2.6841 2.6681  0.0160 0.1141  0.1398   0.8889</span></span>
-<span><span class="co">#&gt;  [5,] 0.5 2.9284 3.0952 -0.1668 0.1085 -1.5378   0.1241</span></span>
-<span><span class="co">#&gt;  [6,] 0.6 3.1579 3.4627 -0.3048 0.1184 -2.5750   0.0100</span></span>
-<span><span class="co">#&gt;  [7,] 0.7 3.4407 3.9075 -0.4668 0.1100 -4.2453   0.0000</span></span>
-<span><span class="co">#&gt;  [8,] 0.8 3.6686 4.3182 -0.6496 0.0959 -6.7720   0.0000</span></span>
-<span><span class="co">#&gt;  [9,] 0.9 3.9610 5.0593 -1.0983 0.1254 -8.7574   0.0000</span></span>
+<span><span class="co">#&gt;  [1,] 0.1 1.7832 0.6815  1.1017 0.1698  6.4869   0.0000</span></span>
+<span><span class="co">#&gt;  [2,] 0.2 2.1610 1.4495  0.7115 0.1988  3.5792   0.0003</span></span>
+<span><span class="co">#&gt;  [3,] 0.3 2.4886 2.0342  0.4544 0.2814  1.6150   0.1063</span></span>
+<span><span class="co">#&gt;  [4,] 0.4 2.7246 2.4093  0.3153 0.1136  2.7744   0.0055</span></span>
+<span><span class="co">#&gt;  [5,] 0.5 2.8948 2.6902  0.2047 0.1390  1.4728   0.1408</span></span>
+<span><span class="co">#&gt;  [6,] 0.6 3.0895 3.1958 -0.1063 0.2081 -0.5106   0.6096</span></span>
+<span><span class="co">#&gt;  [7,] 0.7 3.3784 3.6630 -0.2846 0.1936 -1.4701   0.1415</span></span>
+<span><span class="co">#&gt;  [8,] 0.8 3.7185 4.2755 -0.5570 0.1919 -2.9017   0.0037</span></span>
+<span><span class="co">#&gt;  [9,] 0.9 4.0839 4.8456 -0.7617 0.1747 -4.3612   0.0000</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lqte</span><span class="op">)</span></span></code></pre></div>
 <p><img src="drlateq_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
 <p>A negative LQTE that grows in magnitude toward the upper quantiles is
@@ -428,10 +428,10 @@ method.</p>
 <span><span class="va">ipw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/drlateq.html">drlateq</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">d</span> <span class="op">|</span> <span class="va">z</span> <span class="op">|</span> <span class="va">x</span>, <span class="va">dat</span>, estimand <span class="op">=</span> <span class="st">"lqte"</span>, method <span class="op">=</span> <span class="st">"ipw"</span>,</span>
 <span>               tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">ipw</span><span class="op">)</span>                                  <span class="co"># Wald</span></span>
-<span><span class="co">#&gt;                 2.5 %      97.5 %</span></span>
-<span><span class="co">#&gt; tau=0.25  0.005301355  0.53423574</span></span>
-<span><span class="co">#&gt; tau=0.50 -0.379346651  0.04578409</span></span>
-<span><span class="co">#&gt; tau=0.75 -0.755198563 -0.38014497</span></span></code></pre></div>
+<span><span class="co">#&gt;                2.5 %    97.5 %</span></span>
+<span><span class="co">#&gt; tau=0.25  0.22600725 0.9601791</span></span>
+<span><span class="co">#&gt; tau=0.50 -0.06770621 0.4770477</span></span>
+<span><span class="co">#&gt; tau=0.75 -0.99290376 0.1376922</span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">ipw</span>, method <span class="op">=</span> <span class="st">"bootstrap"</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>   <span class="co"># bandwidth-free check</span></span></code></pre></div>
 <p>Cluster-robust variance and the cluster bootstrap are requested
@@ -447,8 +447,8 @@ observation weights through <code>weights</code>.</p>
 <span>  <span class="fu"><a href="../reference/drlateq.html">drlateq</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">d</span> <span class="op">|</span> <span class="va">z</span> <span class="op">|</span> <span class="va">x</span>, <span class="va">dat</span>, estimand <span class="op">=</span> <span class="st">"lqte"</span>, method <span class="op">=</span> <span class="st">"ipw"</span>,</span>
 <span>          tau <span class="op">=</span> <span class="fl">0.5</span>, bandwidth <span class="op">=</span> <span class="va">h</span><span class="op">)</span><span class="op">$</span><span class="va">estimates</span><span class="op">$</span><span class="va">lqte</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">fits</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.5x"</span>, <span class="st">"1x"</span>, <span class="st">"2x"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       0.5x         1x         2x </span></span>
-<span><span class="co">#&gt; -0.1523430 -0.1667813 -0.1629041</span></span></code></pre></div>
+<span><span class="co">#&gt;      0.5x        1x        2x </span></span>
+<span><span class="co">#&gt; 0.2052445 0.2046707 0.1843866</span></span></code></pre></div>
 <p>Point estimates should be stable across a band of plausible
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>;
 large movement is a sign that the grid or sample is too thin to resolve
