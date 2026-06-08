@@ -16,18 +16,38 @@
 # is doubly robust: consistent if either the propensity score or the
 # distribution regressions are correct.
 
-#' Fit one arm's distribution regression, falling back to the constant mean
-#' when the response has no within-arm variation (one-sided noncompliance);
-#' this avoids a degenerate GLM that would otherwise diverge.
+#' Fit one arm's distribution regression, falling back to the constant arm mean
+#' when the within-arm response carries essentially no usable information.
+#'
+#' Two failure modes are guarded, both of which would otherwise make the
+#' fractional-logit IRLS diverge (and can, at the C level, feed non-finite
+#' working weights into the least-squares step and crash R):
+#'   * one-sided noncompliance -- the response is constant within the arm; and
+#'   * an extreme grid point -- the smoothed indicator S = pnorm((y_j - Y)/h) is
+#'     ~0 or ~1 across the whole arm (pnorm() even underflows to exactly 0/1 for
+#'     large absolute arguments, more so under the undersmoothing bandwidth), so
+#'     the within-arm mean of S sits against a boundary and the logit is
+#'     separation-prone and uninformative. Using the constant is both safe and
+#'     the statistically
+#'     sensible estimate of the (near-degenerate) arm CDF there.
+#' The fractional-logit response is additionally squeezed into (eps, 1 - eps)
+#' before fitting; this affects only the nuisance fit, not the raw response used
+#' in the AIPW augmentation.
 #' @noRd
 fit_arm_reg <- function(ctx, R, family, arm) {
   subset <- if (arm == 1L) ctx$z == 1 else ctx$z == 0
   Rsub <- R[subset]
-  if (length(unique(Rsub)) <= 1L) {
-    const <- if (length(Rsub)) Rsub[1L] else 0
-    return(list(coefs = NULL, mu = rep(const, ctx$n), const = const))
+  wsub <- ctx$w[subset]
+  is_binom <- family %in% c("binomial", "quasibinomial")
+  mu_bar <- if (length(Rsub)) wmean(Rsub, wsub) else 0
+  near_const <- length(unique(Rsub)) <= 1L ||
+    (length(Rsub) > 1L && wsd(Rsub, wsub) < 1e-4)
+  near_bound <- is_binom && (mu_bar < 5e-3 || mu_bar > 1 - 5e-3)
+  if (near_const || near_bound) {
+    return(list(coefs = NULL, mu = rep(mu_bar, ctx$n), const = mu_bar))
   }
-  b <- fit_wglm(R, ctx$Xout, family, ctx$w, subset)
+  Rfit <- if (is_binom) pmin(pmax(R, 1e-6), 1 - 1e-6) else R
+  b <- fit_wglm(Rfit, ctx$Xout, family, ctx$w, subset)
   if (anyNA(b) || any(!is.finite(b))) {
     stop("a distribution regression failed to converge (near-degenerate ",
          "arm). Coarsen the grid, widen the bandwidth, or use method = ",

@@ -6,5 +6,7 @@
 /check/
 inst/doc
 vignettes/*.html
+README.html
+ZZ_*
 docs/
 data-raw/internal/

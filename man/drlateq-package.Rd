@@ -7,6 +7,14 @@
 \description{
 Estimates local distributional treatment effects (LDTE) and local quantile treatment effects (LQTE) for the subpopulation of compliers, using observational data with a binary endogenous treatment and a binary instrument. Implements doubly robust estimators in the spirit of the doubly robust local average treatment effect package 'drlate', extending them from the mean to the full outcome distribution. Standard errors are computed by stacking the moment conditions of every estimation stage into a single M-estimation system and applying a smoothed estimating equation so that the quantile moments are differentiable; a cluster-aware bootstrap is provided as a bandwidth-free cross-check.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/kailasv/drlateq}
+  \item Report bugs at \url{https://github.com/kailasv/drlateq/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Kailas Venkitasubramanian \email{kailasv@gmail.com}
 

@@ -23,14 +23,17 @@ smooth_dens <- function(y0, y, h) stats::dnorm((y0 - y) / h) / h
 #' Undersmoothing plug-in bandwidth: c * sd(Y) * n^(-2/7).
 #'
 #' The complier CDF/quantile is estimated from a smoothed estimating equation,
-#' so the smoothing bias enters the point estimate at order h^2. The
-#' density-optimal rate n^(-1/5) leaves a bias of order sqrt(n) * h^2 = O(n^0.1)
-#' that does NOT vanish relative to the sqrt(n) sampling error, so Wald
-#' intervals under-cover in the tails. The undersmoothing rate n^(-2/7) makes
-#' sqrt(n) * h^2 = O(n^(-1/14)) -> 0, restoring first-order valid inference,
-#' while nh = O(n^(5/7)) -> infinity keeps the smoothing well-defined. SE
-#' sensitivity to the bandwidth is reported and cross-checked against the
-#' (bandwidth-free) bootstrap.
+#' so the smoothing bias enters the point estimate at order h^2. This is an
+#' order-of-magnitude argument for undersmoothing: the density-optimal rate
+#' n^(-1/5) leaves a bias of order sqrt(n) * h^2 = O(n^0.1), whereas n^(-2/7)
+#' makes sqrt(n) * h^2 = O(n^(-1/14)) -> 0 while nh = O(n^(5/7)) -> infinity
+#' keeps the smoothing well-defined. Monte Carlo confirms the bias reduction
+#' (most visible in the tails of skewed outcomes), but at typical sample sizes
+#' the effect on Wald *coverage* is second order: any residual under-coverage is
+#' driven by the sandwich variance, not the smoothing bias, and is not removed
+#' by the rate change. SE sensitivity to the bandwidth is reported and
+#' cross-checked against the (bandwidth-free) bootstrap, which is the
+#' recommended fallback when coverage is the priority.
 #' @noRd
 bw_plugin <- function(y, c = 1) c * stats::sd(y) * length(y)^(-2 / 7)
 

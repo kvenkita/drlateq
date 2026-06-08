@@ -68,7 +68,10 @@ arrives in a later release.}
 \item{osample}{If \code{TRUE}, do not error on overlap violations.}
 
 \item{B}{Bootstrap replications for the \code{"ra"}/\code{"aipw"} LQTE standard
-errors (ignored otherwise).}
+errors (ignored otherwise). Each replication refits the propensity score
+and re-inverts the complier CDF, so this path is slow (minutes at moderate
+\code{n}); the function emits a one-time message when it starts. Lower \code{B} or
+coarsen \code{lqte_grid_n} to trade precision for speed.}
 
 \item{seed}{Optional seed for the LQTE bootstrap.}
 
@@ -87,4 +90,33 @@ frame), \code{vcov}, \code{call}, \code{estimand}, \code{method}, \code{subpop},
 Estimates local distributional treatment effects (LDTE) and local quantile
 treatment effects (LQTE) for the subpopulation of compliers, with a binary
 endogenous treatment and a binary instrument.
+}
+\examples{
+set.seed(42)
+n <- 1500
+x <- rnorm(n)
+z <- rbinom(n, 1, plogis(0.3 * x))                  # binary instrument
+d <- rbinom(n, 1, plogis(-0.3 + 1.4 * z + 0.5 * x)) # endogenous treatment
+y <- 1 + d + x + rnorm(n)
+dat <- data.frame(y, d, z, x)
+
+# IPW local quantile treatment effects with analytic sandwich SEs (fast).
+fit <- drlateq(y ~ d | z | x, data = dat, estimand = "lqte",
+               method = "ipw", tau = c(0.25, 0.5, 0.75))
+fit
+confint(fit)
+
+# Doubly-robust local distributional effect (analytic SE).
+drlateq(y ~ d | z | x, data = dat, estimand = "ldte", method = "aipw")
+
+# Stress-test double robustness: a misspecified (intercept-only) propensity
+# score but a correct outcome model still recovers the effect.
+drlateq(y ~ d | z | 1 | x, data = dat, estimand = "ldte", method = "aipw")
+
+\donttest{
+# Doubly-robust LQTE: point estimates by CDF inversion, SEs by the
+# cluster-aware bootstrap (slower -- refits each draw).
+drlateq(y ~ d | z | x, data = dat, estimand = "lqte", method = "aipw",
+        tau = c(0.25, 0.5, 0.75), B = 199, seed = 1)
+}
 }

@@ -129,9 +129,11 @@ lqte_dr_point <- function(ctx, tau, h, augment) {
   r1 <- range(rearr(pt$F1)); r0 <- range(rearr(pt$F0))
   if (any(tau < r1[1] | tau > r1[2] | tau < r0[1] | tau > r0[2])) {
     warning("some requested `tau` fall outside the estimated complier-CDF ",
-            "range on the inversion grid; those quantiles are clamped to the ",
-            "grid endpoints and may be biased. Widen `lqte_grid_span` or avoid ",
-            "extreme `tau`.", call. = FALSE)
+            "range; those quantiles are clamped to the grid endpoints and may ",
+            "be unstable. Extreme complier quantiles are often unidentified ",
+            "in-sample (the estimated complier CDF need not reach 0 or 1), so ",
+            "widening `lqte_grid_span` may not remove this -- prefer interior ",
+            "`tau`.", call. = FALSE)
   }
   q1 <- invert_cdf(yg, pt$F1, tau)
   q0 <- invert_cdf(yg, pt$F0, tau)
@@ -144,6 +146,12 @@ lqte_dr_point <- function(ctx, tau, h, augment) {
 #' @noRd
 lqte_dr <- function(ctx, tau, h, augment, B = 999L, seed = NULL) {
   pt <- lqte_dr_point(ctx, tau, h, augment)
+  # Each draw refits the propensity score and inverts the DR complier CDF, so
+  # this path is markedly slower than the analytic-SE estimators. Warn the user
+  # rather than appear to hang.
+  message("drlateq: bootstrapping ", B, " draws for doubly-robust LQTE ",
+          "standard errors; this can take several minutes. Lower `B`, coarsen ",
+          "`lqte_grid_n`, or use method = \"ipw\" for an analytic SE if needed.")
   effect_fun <- function(c2) lqte_dr_point(c2, tau, h, augment)$lqte
   bt <- boot_effect(ctx, effect_fun, length(tau), B = B, seed = seed)
   estimates <- data.frame(tau = tau, q1 = pt$q1, q0 = pt$q0, lqte = pt$lqte,

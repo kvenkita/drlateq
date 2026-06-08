@@ -48,6 +48,45 @@ test_that("AIPW is doubly robust via separate PS / outcome covariates", {
   expect_lt(max(abs(dr_a - truth), abs(dr_b - truth)), abs(ipw_bad - truth))
 })
 
+test_that("extreme grid points fall back to the constant arm regression", {
+  # At an outcome value near the support boundary the smoothed indicator is ~0
+  # for the whole arm, so the fractional-logit distribution regression is
+  # near-degenerate. fit_arm_reg must fall back to the constant mean and return
+  # a finite CDF rather than fitting a separation-prone (and crash-prone) logit.
+  dat <- dgp_interior(3000, seed = 5)
+  glow <- as.numeric(quantile(dat$y, 0.005))
+  expect_no_error({
+    fit <- drlateq(y ~ d | z | x, dat, estimand = "ldte", method = "aipw",
+                   y_grid = glow)
+  })
+  expect_true(is.finite(fit$estimates$ldte))
+  expect_true(fit$estimates$F1 >= 0 && fit$estimates$F1 <= 1)
+})
+
+test_that("AIPW LQTE bootstrap does not crash on a wide inversion grid", {
+  # Regression guard for an intermittent C-level crash: the DR-LQTE bootstrap
+  # inverts the complier CDF on a 1st-99th-percentile grid, and the extreme grid
+  # points once fed near-boundary responses into the IRLS least-squares step.
+  # This exact dataset (n=4000, seed=42) reproduced the crash before the
+  # fit_arm_reg guard. A crash would abort the test process, so reaching the
+  # assertions at all is the check.
+  skip_on_cran()
+  set.seed(42)
+  n <- 4000
+  x <- rnorm(n)
+  z <- rbinom(n, 1, plogis(0.3 * x))
+  d <- rbinom(n, 1, plogis(-0.3 + 1.4 * z + 0.5 * x))
+  y <- 1 + d + x + rnorm(n)
+  dd <- data.frame(y, d, z, x)
+  expect_no_error({
+    fit <- suppressMessages(
+      drlateq(y ~ d | z | x, dd, estimand = "lqte", method = "aipw",
+              tau = c(0.25, 0.5, 0.75), B = 60, seed = 1))
+  })
+  expect_true(all(is.finite(fit$estimates$lqte)))
+  expect_true(all(fit$estimates$se > 0 & is.finite(fit$estimates$se)))
+})
+
 test_that("formula rejects more than four pipe-separated parts", {
   dat <- dgp_endogenous(200, seed = 1)
   expect_error(

@@ -4,6 +4,12 @@ Initial development version.
 
 ## Review hardening
 
+* **Stability:** the distribution-regression arm fit now falls back to the
+  constant arm mean when the smoothed-indicator response is near-constant or
+  pinned against 0/1 (extreme grid points), and squeezes the fractional-logit
+  response away from the boundary. This removes an intermittent C-level crash in
+  the doubly-robust LQTE bootstrap, where extreme inversion-grid points could
+  feed non-finite working weights into the GLM's least-squares step.
 * **Correctness:** the per-grid-point and per-tau block factories now `force()`
   the smoothed indicator (and the ITT response) so each stacked moment captures
   its own grid point. Previously these values bound lazily to the final loop
@@ -11,9 +17,11 @@ Initial development version.
   Regression tests assert that a point's standard error is identical whether it
   is fitted alone or as part of a grid.
 * **Inference:** the default plug-in bandwidth now uses the undersmoothing rate
-  `n^(-2/7)` instead of the density-optimal `n^(-1/5)`, so the smoothing bias is
-  first-order negligible and Wald intervals keep their nominal coverage in the
-  tails.
+  `n^(-2/7)` instead of the density-optimal `n^(-1/5)`, which reduces the
+  tail smoothing bias (an order-of-magnitude argument, borne out in simulation
+  for skewed outcomes). Its effect on Wald coverage is second order at typical
+  sample sizes; the bandwidth-free bootstrap remains the recommended cross-check
+  when coverage is the priority.
 * **Double robustness, made testable:** the formula grammar gains an optional
   fourth part, `y ~ d | z | x_ps | x_out`, giving the instrument propensity
   score and the outcome distribution regressions separate covariates. Misspecify

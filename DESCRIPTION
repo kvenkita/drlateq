@@ -21,6 +21,7 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Depends: R (>= 4.1)
 Imports:
+    graphics,
     stats,
     numDeriv
 Suggests:
@@ -31,4 +32,7 @@ Suggests:
     rmarkdown,
     haven
 Config/testthat/edition: 3
+VignetteBuilder: knitr
 LazyData: true
+URL: https://github.com/kailasv/drlateq
+BugReports: https://github.com/kailasv/drlateq/issues
